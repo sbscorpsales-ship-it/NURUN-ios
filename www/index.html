@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NURUN" />
+  <title>NURUN • Daily Health Rings</title>
+  <style>
+    :root {
+      --bg-deep: #040908;
+      --bg-card: #0b1412;
+      --bg-pill: #0f1b18;
+      --border-subtle: rgba(163, 230, 53, 0.14);
+      --lime: #a3e635;
+      --cyan: #22d3ee;
+      --pink: #f43f5e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 16px) 14px env(safe-area-inset-bottom, 24px);
+      background: radial-gradient(circle at 50% 0%, #0d1f1a 0%, var(--bg-deep) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    /* Top Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px 16px;
+    }
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid var(--lime);
+      box-shadow: 0 0 14px rgba(163, 230, 53, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--lime);
+      background: rgba(163, 230, 53, 0.08);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .user-info {
+      min-width: 0;
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--lime);
+      text-transform: uppercase;
+    }
+    .user-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 2px 0;
+    }
+    .date-sub {
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .status-pill {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--bg-pill);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .status-pill.live {
+      border-color: rgba(163, 230, 53, 0.55);
+      color: var(--lime);
+      box-shadow: 0 0 12px rgba(163, 230, 53, 0.2);
+    }
+
+    /* Profile Credentials Drawer */
+    .drawer {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .drawer.open {
+      display: block;
+    }
+    .drawer-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--lime);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-row label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .input-wrap {
+      display: flex;
+      gap: 6px;
+    }
+    input, textarea {
+      width: 100%;
+      background: #060d0b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--lime);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--lime);
+      color: #040908;
+    }
+    .btn-secondary {
+      background: #142420;
+      color: var(--text-main);
+      border: 1px solid rgba(163, 230, 53, 0.25);
+    }
+
+    /* Section Title */
+    .section-title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      margin: 6px 0 18px;
+      color: var(--text-main);
+    }
+
+    /* 3 Hero Rings */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .hero-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-center {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-val {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .hero-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      margin-top: 8px;
+    }
+    .hero-goal {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 15 Vitals Card */
+    .vitals-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 22px;
+      padding: 16px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 6px;
+    }
+    .vital-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .vital-ring-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vital-center {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+    }
+    .vital-icon {
+      font-size: 11px;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .vital-val {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    .vital-unit {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .vital-name {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      line-height: 1.2;
+      max-width: 84px;
+      text-transform: uppercase;
+    }
+
+    /* Action Bar & Footer */
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 9.5px;
+      letter-spacing: 1.4px;
+      color: var(--text-muted);
+      margin-top: 16px;
+      text-transform: uppercase;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Profile Header -->
+    <div class="header">
+      <div class="profile-left" onclick="toggleDrawer('profileDrawer')">
+        <div class="avatar-ring" id="avatarInitial">N</div>
+        <div class="user-info">
+          <div class="brand-tag">NURUN</div>
+          <div class="user-name" id="displayUserName">Ranjeetsingh N. Rajput</div>
+          <div class="date-sub" id="todayDateLabel">TODAY'S HEALTH • --</div>
+        </div>
+      </div>
+      <div class="status-pill" id="syncBadge" onclick="toggleDrawer('syncDrawer')">WAITING FOR DATA</div>
+    </div>
+
+    <!-- Collapsible Profile & Login ID Card -->
+    <div class="drawer" id="profileDrawer">
+      <div class="drawer-title">Profile & Handset Credentials</div>
+      <div class="field-grid">
+        <div class="field-row">
+          <label>Full Name</label>
+          <input type="text" id="inputName" placeholder="Enter your name" />
+        </div>
+        <div class="field-row">
+          <label>Login ID</label>
+          <input type="text" id="inputLoginId" placeholder="Enter Login ID / Mobile / Email" />
+        </div>
+        <div class="field-row">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input type="password" id="inputPassword" placeholder="Enter Password" />
+            <button type="button" class="btn btn-secondary" style="flex:0 0 64px;" onclick="togglePass()">Show</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="saveProfile()">Save on Handset</button>
+        <button type="button" class="btn btn-secondary" onclick="toggleDrawer('profileDrawer')">Close</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Apple Shortcut Sync Drawer -->
+    <div class="drawer" id="syncDrawer">
+      <div class="drawer-title">Apple Health Shortcut Sync</div>
+      <div class="field-row">
+        <label>Paste Shortcut JSON or Query String</label>
+        <textarea id="pasteInput" rows="3" placeholder='{"steps":2994,"active":121,"exercise":25,"distance":2.8,"resting":1536}'></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="applyPastedData()">Load Readings</button>
+        <button type="button" class="btn btn-secondary" onclick="clearAllData()">Reset to —</button>
+      </div>
+    </div>
+
+    <div class="section-title">DAILY HEALTH RINGS</div>
+
+    <!-- 3 Main Hero Rings -->
+    <div class="hero-grid" id="heroRingsContainer"></div>
+
+    <!-- 15 Additional Apple Health Rings -->
+    <div class="vitals-card" id="vitalsGridContainer"></div>
+
+    <!-- Quick Controls -->
+    <div class="action-bar">
+      <button type="button" class="btn btn-primary" onclick="runAppleShortcut()">Sync Apple Health</button>
+      <button type="button" class="btn btn-secondary" onclick="toggleDrawer('profileDrawer')">Profile / ID</button>
+      <button type="button" class="btn btn-secondary" onclick="toggleDrawer('syncDrawer')">Paste Data</button>
+    </div>
+
+    <div class="footer-note" id="footerStatus">
+      APPLE HEALTH • NO LIVE READINGS LOADED<br />
+      PARAM IT SOLUTIONS (TM), BELGAUM • SMART IT SOLUTIONS
+    </div>
+  </div>
+
+  <script>
+    const HERO_METRICS = [
+      { key: "steps", label: "STEPS", unit: "steps", goal: 10000, goalText: "Goal 10,000", color: "#a3e635" },
+      { key: "active", label: "ACTIVE ENERGY", unit: "kcal", goal: 500, goalText: "Goal 500 kcal", color: "#f43f5e" },
+      { key: "exercise", label: "EXERCISE", unit: "min", goal: 30, goalText: "Goal 30 min", color: "#22d3ee" }
+    ];
+
+    const VITAL_METRICS = [
+      { key: "distance", name: "DISTANCE", unit: "km", goal: 8, color: "#a855f7", icon: "◎" },
+      { key: "resting", name: "RESTING ENERGY", unit: "kcal", goal: 1800, color: "#f43f5e", icon: "♨" },
+      { key: "hrLatest", name: "LATEST HEART RATE", unit: "bpm", goal: 120, color: "#f43f5e", icon: "♥" },
+      { key: "hrAvg", name: "AVG HEART RATE", unit: "bpm", goal: 100, color: "#22d3ee", icon: "♡" },
+      { key: "walkSpeed", name: "WALKING SPEED", unit: "km/h", goal: 6, color: "#a3e635", icon: "◷" },
+      { key: "stepLen", name: "STEP LENGTH", unit: "cm", goal: 85, color: "#22d3ee", icon: "↨" },
+      { key: "flights", name: "FLIGHTS CLIMBED", unit: "floors", goal: 12, color: "#10b981", icon: "▤" },
+      { key: "asymmetry", name: "WALKING ASYMMETRY", unit: "%", goal: 10, color: "#a855f7", icon: "↔" },
+      { key: "workout", name: "WORKOUT TIME", unit: "min", goal: 45, color: "#22d3ee", icon: "⚡" },
+      { key: "sleep", name: "SLEEP", unit: "hours", goal: 8, color: "#f43f5e", icon: "zZ" },
+      { key: "doubleSupport", name: "DOUBLE SUPPORT", unit: "%", goal: 40, color: "#f59e0b", icon: "⚖" },
+      { key: "spo2", name: "BLOOD OXYGEN", unit: "%", goal: 100, color: "#22d3ee", icon: "O₂" },
+      { key: "audio", name: "HEADPHONE AUDIO", unit: "dB", goal: 85, color: "#f59e0b", icon: "🎧" },
+      { key: "steadiness", name: "WALK STEADINESS", unit: "%", goal: 100, color: "#10b981", icon: "✦" },
+      { key: "stand", name: "STAND HOURS", unit: "hrs", goal: 12, color: "#a3e635", icon: "⇧" }
+    ];
+
+    function buildRingSVG(size, stroke, pct, color, glow) {
+      const r = (size - stroke) / 2;
+      const c = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(1, pct));
+      const offset = c * (1 - clamped);
+      const filter = glow ? `style="filter: drop-shadow(0 0 6px ${color}88);"` : "";
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" ${filter}>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}26" stroke-width="${stroke}" />
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+            stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+            transform="rotate(-90 ${size/2} ${size/2})" />
+        </svg>
+      `;
+    }
+
+    function formatNum(val) {
+      if (val === null || val === undefined || val === "" || isNaN(Number(val))) return "—";
+      const n = Number(val);
+      return Number.isInteger(n) ? n.toLocaleString() : n.toFixed(1);
+    }
+
+    function renderRings(data) {
+      const hasData = Object.keys(data).some(k => data[k] !== null && data[k] !== undefined && data[k] !== "");
+      const heroEl = document.getElementById("heroRingsContainer");
+      heroEl.innerHTML = HERO_METRICS.map(m => {
+        const raw = data[m.key];
+        const num = Number(raw);
+        const pct = (!isNaN(num) && raw !== "" && raw !== null && raw !== undefined) ? (num / m.goal) : 0;
+        return `
+          <div class="hero-item">
+            <div class="hero-ring-wrap">
+              ${buildRingSVG(94, 8, pct, m.color, true)}
+              <div class="hero-center">
+                <div class="hero-val">${formatNum(raw)}</div>
+                <div class="hero-unit">${m.unit}</div>
+              </div>
+            </div>
+            <div class="hero-label">${m.label}</div>
+            <div class="hero-goal">${m.goalText}</div>
+          </div>
+        `;
+      }).join("");
+
+      const vitalsEl = document.getElementById("vitalsGridContainer");
+      vitalsEl.innerHTML = VITAL_METRICS.map(m => {
+        const raw = data[m.key];
+        const num = Number(raw);
+        const pct = (!isNaN(num) && raw !== "" && raw !== null && raw !== undefined) ? Math.max(0.12, num / m.goal) : 0.72;
+        return `
+          <div class="vital-item">
+            <div class="vital-ring-wrap">
+              ${buildRingSVG(72, 4.5, pct, m.color, false)}
+              <div class="vital-center">
+                <div class="vital-icon" style="color:${m.color}">${m.icon}</div>
+                <div class="vital-val">${formatNum(raw)}</div>
+                <div class="vital-unit">${m.unit}</div>
+              </div>
+            </div>
+            <div class="vital-name">${m.name}</div>
+          </div>
+        `;
+      }).join("");
+
+      const badge = document.getElementById("syncBadge");
+      const footer = document.getElementById("footerStatus");
+      if (hasData) {
+        badge.textContent = "LIVE SYNCED";
+        badge.classList.add("live");
+        const ts = localStorage.getItem("nurun_last_sync") || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        footer.innerHTML = `APPLE HEALTH • LIVE DATA LOADED (${ts})<br/>PARAM IT SOLUTIONS (TM), BELGAUM • SMART IT SOLUTIONS`;
+      } else {
+        badge.textContent = "WAITING FOR DATA";
+        badge.classList.remove("live");
+        footer.innerHTML = `APPLE HEALTH • NO LIVE READINGS LOADED<br/>PARAM IT SOLUTIONS (TM), BELGAUM • SMART IT SOLUTIONS`;
+      }
+    }
+
+    function toggleDrawer(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle("open");
+    }
+
+    function togglePass() {
+      const inp = document.getElementById("inputPassword");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function loadProfile() {
+      const profile = JSON.parse(localStorage.getItem("nurun_profile") || "{}");
+      const name = profile.name || "Ranjeetsingh N. Rajput";
+      document.getElementById("displayUserName").textContent = name;
+      document.getElementById("avatarInitial").textContent = (name.trim()[0] || "N").toUpperCase();
+      document.getElementById("inputName").value = profile.name || "";
+      document.getElementById("inputLoginId").value = profile.loginId || "";
+      document.getElementById("inputPassword").value = profile.password || "";
+    }
+
+    function saveProfile() {
+      const profile = {
+        name: document.getElementById("inputName").value.trim(),
+        loginId: document.getElementById("inputLoginId").value.trim(),
+        password: document.getElementById("inputPassword").value
+      };
+      localStorage.setItem("nurun_profile", JSON.stringify(profile));
+      loadProfile();
+      toggleDrawer("profileDrawer");
+    }
+
+    function parseIncomingParams() {
+      const params = new URLSearchParams(window.location.search);
+      const incoming = {};
+      let found = false;
+      const allKeys = [...HERO_METRICS.map(m => m.key), ...VITAL_METRICS.map(m => m.key)];
+      allKeys.forEach(k => {
+        if (params.has(k) && params.get(k) !== "") {
+          incoming[k] = params.get(k);
+          found = true;
+        }
+      });
+      if (found) {
+        localStorage.setItem("nurun_health_data", JSON.stringify(incoming));
+        localStorage.setItem("nurun_last_sync", new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      }
+      return JSON.parse(localStorage.getItem("nurun_health_data") || "{}");
+    }
+
+    function applyPastedData() {
+      const raw = document.getElementById("pasteInput").value.trim();
+      if (!raw) return;
+      let parsed = {};
+      try {
+        if (raw.startsWith("{")) {
+          parsed = JSON.parse(raw);
+        } else {
+          const qs = raw.includes("?") ? raw.split("?")[1] : raw;
+          const p = new URLSearchParams(qs);
+          p.forEach((v, k) => { parsed[k] = v; });
+        }
+        localStorage.setItem("nurun_health_data", JSON.stringify(parsed));
+        localStorage.setItem("nurun_last_sync", new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+        renderRings(parsed);
+        toggleDrawer("syncDrawer");
+      } catch (e) {
+        alert("Invalid format. Paste JSON or URL query parameters.");
+      }
+    }
+
+    function clearAllData() {
+      localStorage.removeItem("nurun_health_data");
+      localStorage.removeItem("nurun_last_sync");
+      renderRings({});
+      toggleDrawer("syncDrawer");
+    }
+
+    function runAppleShortcut() {
+      window.location.href = "shortcuts://run-shortcut?name=NURUN%20Health%20Sync";
+    }
+
+    (function init() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("todayDateLabel").textContent = `TODAY'S HEALTH • ${today}`;
+      loadProfile();
+      const data = parseIncomingParams();
+      renderRings(data);
+    })();
+  </script>
+</body>
+</html>
