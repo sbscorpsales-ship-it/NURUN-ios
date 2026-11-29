@@ -1,0 +1,9 @@
+{
+  "appId": "com.paramitsolutions.nurun",
+  "appName": "NURUN",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  }
+}

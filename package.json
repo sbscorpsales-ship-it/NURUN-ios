@@ -1,0 +1,13 @@
+{
+  "name": "nurun-health",
+  "version": "1.0.0",
+  "description": "NURUN Apple Health Rings Dashboard - Param IT Solutions, Belgaum",
+  "private": true,
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
